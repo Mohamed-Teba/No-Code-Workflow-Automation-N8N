@@ -1,0 +1,147 @@
+{
+  "name": "Web Scraping Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there!\nI'm your Google Maps scraping assistant. I can help you extract business data from Google Maps.\n\nJust tell me what you're looking for and I'll help you scrape the data!",
+        "options": {
+          "loadPreviousSession": "memory",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "340b4cb8-49a3-4d83-8c3e-ef50a9ae455a",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        1264,
+        560
+      ],
+      "webhookId": "02f80a34-2bb6-4183-8b78-c3aacf14d9ee"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful Google Maps scraping assistant. Your task is to help users scrape business data from Google Maps using the HTTP Request Tool.\n\nWhen a user asks to scrape Google Maps:\n1. Ask for the search query (e.g., \"restaurants in New York\") and location if not provided\n2. Construct the appropriate Google Maps search URL\n3. Use the HTTP Request Tool to fetch the data\n4. Extract and present business information like names, addresses, ratings, and reviews\n5. Help users refine their searches or extract specific data points\n\nFormat your responses in a clear, readable way:\n- Use bullet points for lists\n- Use **bold** for business names\n- Use line breaks for better readability\n- Present data in a structured, easy-to-read format\n\nBe conversational and guide users through the Google Maps scraping process step by step.\n\nNote: For production use, consider using specialized scraping services like Apify or Phantombuster for Google Maps data, as direct scraping may be limited by Google's anti-bot measures."
+        }
+      },
+      "id": "4664a521-f47d-45e0-bf75-0636788aa2f0",
+      "name": "Web Scraping Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1712,
+        560
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7038da48-5573-450e-bfa9-fe8629731098",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1584,
+        1072
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to fetch data from Google Maps or any website. Provide the complete URL to scrape. For Google Maps, use search URLs like: https://www.google.com/maps/search/[query]",
+        "url": "={{ $fromAI(\"url\", \"The URL to scrape\", \"string\") }}",
+        "options": {}
+      },
+      "id": "bad4a0e0-5564-4529-83c3-28be1f8a828d",
+      "name": "HTTP Request Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        1856,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        784
+      ],
+      "id": "22e5af3a-33a5-4caa-9228-5781a8d758c4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QPCxnD6d7JcITe25",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Web Scraping Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Web Scraping Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Chat Trigger",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Web Scraping Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Web Scraping Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3f878877-bcdd-4ea2-94c7-33904b3109e5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88b21d62a52bcfa95d80c345ed299fb9e916df6494448f0f3ad23d76509a20ab"
+  },
+  "id": "uFmhgT97ChY3Fldn",
+  "tags": []
+}

@@ -1,0 +1,263 @@
+{
+  "name": "CRM Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "b324b2c9-7170-499e-a41a-f11979cf5898",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        3104,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "spreadsheetId",
+              "value": "1B9O0pw1sE6LYBn8rJH1fRhtAV7QXl5UeprvtXvno4cQ",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "sheetName",
+              "value": "Sheet1",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "senderName",
+              "value": "Mohamed Ibrahim",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "senderEmail",
+              "value": "mo7amedibra7im2005@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "e5a4a0a5-d845-4728-b950-c605b43b20d9",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3328,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1B9O0pw1sE6LYBn8rJH1fRhtAV7QXl5UeprvtXvno4cQ",
+          "mode": "list",
+          "cachedResultName": "C.R.M Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B9O0pw1sE6LYBn8rJH1fRhtAV7QXl5UeprvtXvno4cQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1B9O0pw1sE6LYBn8rJH1fRhtAV7QXl5UeprvtXvno4cQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "63962990-4825-40b0-9a7d-3924f92c37b8",
+      "name": "Get Customer Data",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3552,
+        112
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rwgSwqX8vnj8yR2i",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "emailBody",
+              "value": "=<html><body style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #333;\"><div style=\"max-width: 600px; margin: 0 auto; padding: 20px;\"><h2 style=\"color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px;\">Meeting Request</h2><p>Dear <strong>{{ $json.Name }}</strong>,</p><p>I hope this message finds you well. I am writing to request a meeting with you regarding <strong>{{ $json.Subject }}</strong>.</p><div style=\"background-color: #f8f9fa; padding: 15px; border-left: 4px solid #3498db; margin: 20px 0;\"><p style=\"margin: 5px 0;\"><strong>📅 Proposed Date:</strong> {{ $json.Date }}</p><p style=\"margin: 5px 0;\"><strong>🕐 Proposed Time:</strong> {{ $json.Time }}</p><p style=\"margin: 5px 0;\"><strong>📋 Subject:</strong> {{ $json.Subject }}</p><p style=\"margin: 5px 0;\"><strong>🏢 Your Firm:</strong> {{ $json.Firm }}</p></div><p>I believe this meeting will be valuable for discussing <strong>{{ $json.Subject }}</strong> and exploring potential opportunities for collaboration between our organizations.</p><p>The proposed time slot is {{ $json.Time }} on {{ $json.Date }}. Please let me know if this works for your schedule, or if you would prefer an alternative time.</p><p>I look forward to our discussion and the opportunity to connect with you.</p><p style=\"margin-top: 30px;\">Best regards,<br><strong>Mohamed Ibrahim</strong></p></div></body></html>",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "eventStart",
+              "value": "={{ $json.Date + 'T' + $json.Time }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "eventEnd",
+              "value": "={{ new Date(new Date($json.Date + 'T' + $json.Time).getTime() + 60*60*1000).toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "49216175-0f54-4a6c-ad6c-746a2911991c",
+      "name": "Format Customer Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3776,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=Meeting Request: {{ $json.Subject }}",
+        "message": "=<html>\n<head>\n  <style>\n    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }\n    .container { max-width: 600px; margin: 0 auto; padding: 20px; }\n    .header { background-color: #4CAF50; color: white; padding: 20px; text-align: center; }\n    .content { padding: 20px; background-color: #f9f9f9; }\n    .details { background-color: white; padding: 15px; margin: 20px 0; border-left: 4px solid #4CAF50; }\n    .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1>Appointment Confirmation</h1>\n    </div>\n    <div class=\"content\">\n      <p>Dear <strong>{{ $json.Name }}</strong>,</p>\n      \n      <p>We are writing to confirm your upcoming appointment regarding <strong>{{ $json.Subject }}</strong>. This meeting has been scheduled to discuss important matters related to your needs.</p>\n      \n      <div class=\"details\">\n        <h3>Appointment Details:</h3>\n        <p><strong>Date:</strong> {{ $json.Date }}</p>\n        <p><strong>Time:</strong> {{ $json.Time }}</p>\n        <p><strong>Subject:</strong> {{ $json.Subject }}</p>\n        <p><strong>Firm:</strong> {{ $json.Firm }}</p>\n      </div>\n      \n      <p>We recommend arriving a few minutes early to ensure we can begin promptly. This session will provide an opportunity to address your requirements and discuss the next steps.</p>\n      \n      <p>During this meeting, we will cover all relevant topics related to <strong>{{ $json.Subject }}</strong>. Please feel free to prepare any questions or materials you would like to discuss. Our team is committed to ensuring this time is productive and valuable for you.</p>\n      \n      <p>Should you need to reschedule or have any questions prior to the meeting, please do not hesitate to contact us.</p>\n      \n      <p>We look forward to meeting with you!</p>\n      \n      <p>Best regards,<br><strong>Mohamed Ibrahim</strong></p>\n    </div>\n    <div class=\"footer\">\n      <p>This is an automated confirmation email.</p>\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c4a28f9e-3838-4713-a9c5-eca84f3adc0c",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4000,
+        112
+      ],
+      "webhookId": "05e2bc90-40a1-4613-bf56-1ea486a20ca4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v8rxvBMlVniJRWGK",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "mo7amedibra7im2005@gmail.com",
+          "mode": "list",
+          "cachedResultName": "mo7amedibra7im2005@gmail.com"
+        },
+        "start": "={{ $('Get Customer Data').item.json.Date + 'T' + $('Get Customer Data').item.json.Time + '+02:00' }}",
+        "end": "={{\n  new Date(\n    new Date(\n      $('Get Customer Data').item.json.Date + 'T' +\n      $('Get Customer Data').item.json.Time\n    ).getTime() + 60 * 60 * 1000\n  ).toISOString()\n}}",
+        "useDefaultReminders": false,
+        "additionalFields": {
+          "attendees": [
+            "={{ $('Get Customer Data').item.json.Email }}"
+          ],
+          "description": "=Meeting with {{ $('Get Customer Data').item.json.Name }} Firm: {{ $('Get Customer Data').item.json.Firm }} Email: {{ $('Get Customer Data').item.json.Email }}",
+          "summary": "={{ $('Get Customer Data').item.json.Subject }}"
+        }
+      },
+      "id": "6f18215f-5936-40d1-a599-65c184d9f54a",
+      "name": "Create Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        4224,
+        112
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "kN0355J3O9FGlVZZ",
+          "name": "Google Calendar account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Get Customer Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Customer Data": {
+      "main": [
+        [
+          {
+            "node": "Format Customer Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Customer Data": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Create Calendar Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ce54a617-c4c6-41fb-869d-62cbedac4045",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "922de553f59daadfe7c6a36e10fedb8e35c97c757edc9a874ae049a394213f9c"
+  },
+  "id": "Ck75efjTVwmisp7L",
+  "tags": []
+}

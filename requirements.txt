@@ -1,0 +1,57 @@
+# N8n AI Platform — Workflow Automation Suite
+# Alexandria National University — Faculty of Computing and Data Science
+# AI Platform Course Project
+
+# --- Core Platform ---
+n8n>=1.0.0              # Open-source workflow automation tool (install via Docker or npm)
+
+# --- AI & LLM Models ---
+google-generativeai>=0.3.0    # Google Gemini API client (for AI agent workflows)
+openai>=1.0.0                 # OpenAI API client (for Messenger bot)
+langchain>=0.1.0              # LangChain framework (for advanced AI agents)
+langchain-community>=0.0.10     # LangChain community integrations
+
+# --- Messaging & Social APIs ---
+python-telegram-bot>=20.0     # Telegram Bot API wrapper (for testing)
+requests>=2.31.0              # HTTP requests (for WhatsApp, Facebook, X APIs)
+
+# --- Google Workspace ---
+google-api-python-client>=2.100.0      # Google APIs (Gmail, Sheets, Calendar)
+google-auth-httplib2>=0.1.1            # Google Auth helper
+google-auth-oauthlib>=1.0.0            # OAuth2 flow for Google
+
+# --- Data Processing ---
+pandas>=2.0.0                 # Data manipulation (for RSS/news processing)
+beautifulsoup4>=4.12.0        # HTML parsing (for web scraping workflows)
+feedparser>=6.0.10            # RSS feed parsing (for News Scraping workflow)
+
+# --- Web Scraping ---
+firecrawl-py>=0.0.10          # Firecrawl API client (for Dynamic Web Scraping)
+
+# --- Media & Notifications ---
+plyer>=2.1.0                  # Desktop notifications (for local alerts)
+Pillow>=10.0.0                # Image processing (for Instagram/Facebook posts)
+
+# --- ML & AI Models ---
+transformers>=4.35.0          # Hugging Face Transformers (for HR CV Filtration)
+torch>=2.1.0                  # PyTorch backend for ML models
+sentence-transformers>=2.2.0  # Sentence embeddings (for ATS similarity scoring)
+
+# --- Utilities ---
+python-dotenv>=1.0.0          # Environment variable management
+pydantic>=2.0.0               # Data validation and settings management
+
+# --- Optional: Development & Testing ---
+pytest>=7.4.0                 # Unit testing framework
+pytest-asyncio>=0.21.0        # Async testing support
+
+# --- Note ---
+# Most workflows run entirely within n8n's visual environment.
+# Python packages above are for:
+#   1. Custom code nodes within n8n workflows
+#   2. External scripts that interact with workflow APIs
+#   3. Local development and testing of AI components
+#   4. Hugging Face model inference for CV screening
+#
+# n8n itself is typically installed via Docker or npm, not pip.
+# See: https://docs.n8n.io/hosting/installation/
